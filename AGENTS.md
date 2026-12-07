@@ -35,9 +35,9 @@ This is the single most important thing to know before touching `mcp-server/`. T
    - The `@/` alias **does not resolve** here — use relative paths instead (e.g. `../../../src/lib/jwt.js` from `mcp-server/tools/*/route.js`).
    - This has caused real bugs multiple times already; when adding a new file under `mcp-server/`, verify it actually runs with `node mcp-server/index.js`, not just that `npm run build` succeeds (Next's bundler is more lenient and can hide these bugs).
 
-### Content convention: inline data, not a content folder
+### Content convention
 
-Every homepage section component owns its content as a plain object defined inline at the top of the same file — e.g. `Hero.jsx` has `heroContent`, `Footer.jsx` has `footerContent`, `Work.jsx` has `projects`, `Experience.jsx` has `experienceContent`. There is **no shared `src/content/` folder** — this was tried once and explicitly reverted. When adding a new section or a data-driven page, match this pattern (one file, one inline object, JSX in the same file) unless there's a hard technical reason not to (see `ProjectShowcase.jsx` and `mcp-server/tools/public/route.js`, which both need the same project data but can't share a `.jsx` file since the MCP server can't parse JSX — that's why `get_project_info` queries MongoDB directly instead of importing the component's data).
+Homepage and project content comes from PostgreSQL via Prisma; standalone `/now` and `/uses` content is inline in their page files. Initial content lives in the seed scripts and is inserted only when records are missing. There is no shared `src/content/` folder; keep standalone page content inline unless there is a technical reason to share it.
 
 ### Shared logic between an API route and an MCP tool: never self-fetch
 
@@ -70,9 +70,7 @@ Commits follow `status(###): message`, documented in the separate repo `github.c
 
 ## Known gaps (intentional, not oversights)
 
-- `Work.jsx`'s project card images point at `public/projects/*.png` files that don't exist — 404s on the live site. Left for real screenshots to be added; not a bug to silently fix with placeholders.
 - No global Navbar/Footer outside the homepage: `app/layout.jsx` only wraps `ThemeProvider`; `Navbar`/`Footer` render exclusively inside `Dashboard.jsx`, which only the homepage uses. `/now`, `/uses`, and `/projects/[slug]` have no site chrome beyond their own breadcrumb.
 - `Navbar.jsx`'s links use `document.getElementById(id)` scroll-to, assuming it's always rendered on the homepage — would silently no-op if reused elsewhere without changes.
-- `MONGODB_URI` and `RESEND_API_KEY` in `.env.local` are placeholders — the blog API and contact form don't actually work until real values are supplied.
+- The app uses PostgreSQL; `MONGODB_URI` is only for legacy scripts. The contact form and email-sending endpoint have been removed.
 - No rate limiting yet on `verify_admin` / `app/api/admin-login` — a known, not-yet-closed gap.
-- Project Showcase pages are statically generated from an inline object in `ProjectShowcase.jsx`, not database-backed — moving them to MongoDB was discussed and deliberately deferred.
