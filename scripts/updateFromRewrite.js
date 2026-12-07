@@ -405,7 +405,6 @@ export const updates = {
     },
     apiDocsNote: "",
     apiDocs: [
-      { method: "POST", url: "/api/contact", purpose: "Send contact email", auth: "" },
       { method: "POST", url: "/api/admin-login", purpose: "Authenticate administrator", auth: "" },
       { method: "GET/POST/PATCH/DELETE", url: "/api/blog", purpose: "Blog content operations", auth: "" },
       { method: "POST", url: "/api/chat", purpose: "AI/MCP orchestration", auth: "" },

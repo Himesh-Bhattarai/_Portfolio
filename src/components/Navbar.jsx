@@ -18,7 +18,6 @@ export default function Navbar({ data }) {
   const [scrolled, setScrolled] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const links = data?.links || ["Home", "Work", "Experience", "About", "Resume", "Contact"];
-  const brandImage = data?.brandImage || "/loog-hcb.png";
   const brandName = data?.brandName || "Himesh Bhattarai";
 
   useEffect(() => {
@@ -38,8 +37,7 @@ export default function Navbar({ data }) {
           onClick={() => scrollTo('hero')}
           className="flex items-center gap-2 text-sm font-semibold tracking-tight"
         >
-          <img src={brandImage} alt="HCB logo" className="h-8 w-auto" />
-          <span className="hidden sm:inline text-[--muted]">{brandName}</span>
+          <span className="text-[--muted]">{brandName}</span>
         </button>
 
         <nav className="hidden md:flex items-center gap-1">

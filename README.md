@@ -19,14 +19,13 @@ and an in-progress AI admin agent (see [Roadmap](#roadmap)).
 | Backend | Next.js API routes (`app/api/*`) |
 | Database | PostgreSQL via Prisma ORM (Neon-compatible) |
 | Auth | JWT (`jsonwebtoken`) in an httpOnly cookie, password hashing via `bcryptjs` |
-| Email | [Resend](https://resend.com) |
 | Content | Markdown rendering (`react-markdown`, `remark-gfm`, `rehype-sanitize`) |
 
 ## Features
 
 - Responsive one-page portfolio: Hero, About, Work, Experience, Resume, Contact
 - Light/dark theme (persisted, system-aware)
-- Contact form → email delivery via Resend (`app/api/contact`)
+- Contact section with email and phone links
 - Blog CMS API with admin-only write access (`app/api/blog`) — full CRUD, JWT-gated
 - Cookie-based admin authentication (`app/api/admin-login`)
 - AI search bar in the Hero section (`src/components/SearchBar.jsx`) — currently UI-only, becoming a full conversational admin agent (see Roadmap)
@@ -39,7 +38,6 @@ app/
   api/
     admin-login/              # Admin auth (JWT + httpOnly cookie)
     blog/                     # Blog CRUD, admin-gated
-    contact/                  # Contact form → Resend
 src/
   components/
     sections/                 # Hero, About, Work, Experience, Resume, Contact
@@ -78,7 +76,6 @@ All in `.env.local` (gitignored).
 | `DATABASE_URL` | application | PostgreSQL connection string; use Neon's pooled endpoint for runtime |
 | `DIRECT_URL` | Prisma migrations | Direct (non-pooled) PostgreSQL connection string; defaults to `DATABASE_URL` |
 | `MONGODB_URI` | legacy scripts only | MongoDB connection for old maintenance scripts; not used by the application |
-| `RESEND_API_KEY` | contact form | from resend.com |
 | `LLM_PROVIDER`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `ANTHROPIC_API_KEY` | AI admin agent (not built yet) | see `plan.md` |
 
 The initial Prisma migration creates `Content`, `Project`, and `Blog` tables.
