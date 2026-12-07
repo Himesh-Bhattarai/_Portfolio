@@ -1,28 +1,8 @@
-/**
- * mcp-server/tools/public/route.js
- *
- * Public MCP tools — no accessToken, no auth check, safe for any visitor:
- * get_project_info (profile + recent blog posts) and get_experience_info
- * (work history). Content here is static, inline data mirroring what's
- * already on the site (About.jsx / Resume.jsx / Experience.jsx), per
- * CLAUDE.md's "inline data, not a content folder" convention — this file
- * can't import those .jsx files directly (MCP server is plain Node, can't
- * parse JSX), so the same facts are duplicated here deliberately, the same
- * way ProjectShowcase.jsx's project data is duplicated rather than shared.
- *
- * Runs as a standalone Node script, not through Next's bundler — imports
- * need explicit `.js` extensions and relative paths (no `@/` alias).
- */
 
 import { z } from "zod";
 import connectDB from "../../../src/lib/connectDB.js";
 import Blog from "../../../src/models/Blog.js";
 
-// Static, real info about Himesh — not fabricated, sourced from the same
-// content already on the site (About.jsx / Resume.jsx). A live GitHub API
-// call could extend this later, but that needs a GITHUB_TOKEN env var and
-// rate-limit handling — deliberately left out for now rather than wired
-// in silently.
 const PROFILE_INFO = {
     name: "Himeshchanchal Bhattarai",
     role: "Full Stack Developer",
@@ -31,9 +11,6 @@ const PROFILE_INFO = {
     github: "https://github.com/Himesh-Bhattarai",
 };
 
-// Static, real experience info sourced from Experience.jsx's
-// `experienceContent` — kept in sync manually (see file header comment on
-// why this can't just import the .jsx file).
 const EXPERIENCE_INFO = [
     {
         period: "Sep 2025 – Oct 2026",
