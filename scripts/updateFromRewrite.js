@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
 import Project from "../src/models/Project.js";
+import { pathToFileURL } from "node:url";
 
 const MONGODB_URI = process.env.MONGODB_URI;
-if (!MONGODB_URI) throw new Error("MONGODB_URI is not set");
 
 const nw = (name) => ({ name, why: "" });
 
-const updates = {
+export const updates = {
   "nepal-denim": {
     title: "Nepal Denims",
     oneLiner:
@@ -585,6 +585,7 @@ const updates = {
 };
 
 async function main() {
+  if (!MONGODB_URI) throw new Error("MONGODB_URI is not set");
   await mongoose.connect(MONGODB_URI);
   console.log("Connected to MongoDB.");
   for (const [slug, data] of Object.entries(updates)) {
@@ -595,7 +596,9 @@ async function main() {
   console.log("Done (batch 1 of N).");
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  });
+}

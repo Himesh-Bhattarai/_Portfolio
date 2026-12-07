@@ -1,5 +1,13 @@
 # AGENTS.md
 
+> PostgreSQL migration: application routes and MCP blog tools use Prisma via
+> `src/lib/prisma.js`, with the schema and migrations in `prisma/`. Homepage
+> content and project case studies use JSONB; blog fields use SQL columns.
+> The Mongoose models and MongoDB scripts are legacy maintenance tools, not
+> the application's live data layer. Run `npm run db:seed` for a fresh
+> PostgreSQL database after `npx prisma migrate deploy`. The architecture
+> notes below predate this migration wherever they describe MongoDB content.
+
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
 ## Commands

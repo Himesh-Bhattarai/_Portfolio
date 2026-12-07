@@ -1,7 +1,6 @@
 
 import { z } from "zod";
-import connectDB from "../../../src/lib/connectDB.js";
-import Blog from "../../../src/models/Blog.js";
+import { getPrisma } from "../../../src/lib/prisma.js";
 
 const PROFILE_INFO = {
     name: "Himeshchanchal Bhattarai",
@@ -56,12 +55,10 @@ export function publicCall(server) {
 
         async ({ query }) => {
             try {
-                await connectDB();
-
-                const blogs = await Blog.find()
-                    .select("title description createdAt")
-                    .sort({ createdAt: -1 })
-                    .limit(5);
+                const blogs = await getPrisma().blog.findMany({
+                    select: { title: true, description: true, createdAt: true },
+                    orderBy: { createdAt: 'desc' }, take: 5,
+                });
 
                 return {
                     content: [

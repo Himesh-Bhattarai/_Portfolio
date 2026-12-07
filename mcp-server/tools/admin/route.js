@@ -1,7 +1,6 @@
 
 import { z } from "zod";
-import connectDB from "../../../src/lib/connectDB.js";
-import Blog from "../../../src/models/Blog.js";
+import { getPrisma } from "../../../src/lib/prisma.js";
 import { validateToken } from "../../../src/lib/jwt.js";
 import { buildContactEmail } from "../../../src/lib/buildContactEmail.js";
 
@@ -58,9 +57,8 @@ export function registerAdminTools(server) {
                     };
                 }
 
-                await connectDB();
-
-                const updated = await Blog.findByIdAndUpdate(blogId, updates, { new: true });
+                const result = await getPrisma().blog.updateMany({ where: { id: blogId }, data: updates });
+                const updated = result.count ? await getPrisma().blog.findUnique({ where: { id: blogId } }) : null;
 
                 if (!updated) {
                     return {
@@ -94,7 +92,7 @@ export function registerAdminTools(server) {
                 accessToken: z.string().min(1, { message: "accessToken is required" }),
                 title: z.string().min(5, { message: "Title must be at least 5 characters long" }),
                 description: z.string().min(10, { message: "Description must be at least 10 characters long" }),
-                image: z.string().optional(),
+                image: z.string().min(1),
                 body: z.string().min(20, { message: "Body must be at least 20 characters long" }),
             },
         },
@@ -118,17 +116,12 @@ export function registerAdminTools(server) {
                     };
                 }
 
-                await connectDB();
-
-                const newBlog = new Blog({
+                const savedBlog = await getPrisma().blog.create({ data: {
                     title,
                     description,
                     image,
                     body,
-                    authorId: session.sub,
-                });
-
-                const savedBlog = await newBlog.save();
+                }});
 
                 return {
                     content: [{ type: "text", text: JSON.stringify({ success: true, blog: savedBlog }) }],
@@ -200,13 +193,12 @@ export function registerAdminTools(server) {
                     };
                 }
 
-                await connectDB();
-
                 const query = blogId
-                    ? { _id: blogId }
+                    ? { id: blogId }
                     : { title: title };
 
-                const deletedBlog = await Blog.findOneAndDelete(query);
+                const foundBlog = await getPrisma().blog.findFirst({ where: query });
+                const deletedBlog = foundBlog ? await getPrisma().blog.delete({ where: { id: foundBlog.id } }) : null;
 
                 if (!deletedBlog) {
                     return {
@@ -229,7 +221,7 @@ export function registerAdminTools(server) {
                                     success: true,
                                     message: "Blog deleted successfully.",
                                     deletedBlog: {
-                                        id: deletedBlog._id,
+                                        id: deletedBlog.id,
                                         title: deletedBlog.title,
                                         slug: deletedBlog.slug,
                                     },
@@ -309,7 +301,6 @@ server.registerTool(
         };
       }
 
-      await connectDB();
 
       const updates = {};
 
@@ -330,16 +321,8 @@ server.registerTool(
         };
       }
 
-      const updatedBlog = await Blog.findByIdAndUpdate(
-        blogId,
-        {
-          $set: updates,
-        },
-        {
-          new: true,
-          runValidators: true,
-        }
-      );
+      const result = await getPrisma().blog.updateMany({ where: { id: blogId }, data: updates });
+      const updatedBlog = result.count ? await getPrisma().blog.findUnique({ where: { id: blogId } }) : null;
 
       if (!updatedBlog) {
         return {
@@ -422,9 +405,7 @@ server.registerTool(
                     };
                 }
     
-                await connectDB();
-    
-                const blogs = await Blog.find({});
+                const blogs = await getPrisma().blog.findMany();
     
                 return {
                     content: [

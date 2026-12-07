@@ -1,11 +1,10 @@
-import connectDB from '@/lib/connectDB';
-import Project from '@/models/Project';
+import { getPrisma } from '@/lib/prisma';
 
 const SITE_URL = 'https://himeshchanchal.com.np';
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap() {
-  await connectDB();
-  const projects = await Project.find().select('slug updatedAt').lean();
+  const projects = await getPrisma().project.findMany({ select: { slug: true, updatedAt: true } });
 
   const staticRoutes = ['', '/now', '/uses'].map((path) => ({
     url: `${SITE_URL}${path}`,

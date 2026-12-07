@@ -1,13 +1,10 @@
 import mongoose from "mongoose";
 import Content from "../src/models/content.js";
+import { pathToFileURL } from "node:url";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
-if (!MONGODB_URI) {
-  throw new Error("MONGODB_URI is not set");
-}
-
-const contentData = {
+export const contentData = {
   navbar: {
     brandImage: "/loog-hcb.png",
     brandName: "Himeshchanchal Bhattarai",
@@ -272,6 +269,7 @@ const contentData = {
 };
 
 async function seed() {
+  if (!MONGODB_URI) throw new Error("MONGODB_URI is not set");
   await mongoose.connect(MONGODB_URI);
   console.log("Connected to MongoDB.");
 
@@ -288,7 +286,9 @@ async function seed() {
   console.log("Done.");
 }
 
-seed().catch((err) => {
-  console.error("Seed failed:", err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  seed().catch((err) => {
+    console.error("Seed failed:", err);
+    process.exitCode = 1;
+  });
+}

@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import connectDB from "@/lib/connectDB";
+import { getPrisma } from "@/lib/prisma";
 import { validateToken } from "@/lib/jwt";
-import Blog from "@/models/Blog";
 
 
 // Get all blogs (Public)
 export async function GET() {
     try {
 
-        await connectDB();
-
-        const blogs = await Blog.find();
+        const blogs = await getPrisma().blog.findMany();
 
         if (!blogs || blogs.length === 0) {
             return NextResponse.json({
@@ -137,16 +134,15 @@ export async function POST(request) {
 
 
         // Connect database
-        await connectDB();
 
 
         // Create blog
-        const newBlog = await Blog.create({
+        const newBlog = await getPrisma().blog.create({ data: {
             title,
             description,
             image,
             body
-        });
+        }});
 
 
         if (!newBlog) {
@@ -242,12 +238,12 @@ export async function DELETE(request){
         }
 
         //Connect database
-        await connectDB();
 
         //Delete blog
-        const deletedBlog = await Blog.findByIdAndDelete(id);
+        const deletedBlog = await getPrisma().blog.findUnique({ where: { id } });
+        const result = deletedBlog ? await getPrisma().blog.deleteMany({ where: { id } }) : { count: 0 };
 
-        if(!deletedBlog){
+        if(!result.count){
             return NextResponse.json({
                 success: false,
                 message: "Failed to delete blog"
@@ -351,10 +347,7 @@ export async function PATCH(request){
         }
 
 
-        await connectDB();
-
-
-        const existingBlog = await Blog.findById(id);
+        const existingBlog = await getPrisma().blog.findUnique({ where: { id } });
 
 
         if(!existingBlog){
@@ -377,15 +370,7 @@ export async function PATCH(request){
         };
 
 
-        const updatedBlog = await Blog.findByIdAndUpdate(
-            id,
-            {
-                $set:updateData
-            },
-            {
-                new:true
-            }
-        );
+        const updatedBlog = await getPrisma().blog.update({ where: { id }, data: updateData });
 
 
         return NextResponse.json({

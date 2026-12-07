@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
-import connectDB from '@/lib/connectDB';
-import Project from '@/models/Project';
+import { getPrisma } from '@/lib/prisma';
 import ProjectShowcase from '@/components/ProjectShowcase';
 
 const SITE_URL = 'https://himeshchanchal.com.np';
@@ -8,15 +7,13 @@ const SITE_URL = 'https://himeshchanchal.com.np';
 export const dynamic = 'force-dynamic';
 
 export async function generateStaticParams() {
-  await connectDB();
-  const projects = await Project.find().select('slug').lean();
-  return projects.map((p) => ({ slug: p.slug }));
+  return [];
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  await connectDB();
-  const data = await Project.findOne({ slug }).select('title oneLiner banner').lean();
+  const record = await getPrisma().project.findUnique({ where: { slug } });
+  const data = record?.data;
 
   if (!data) return {};
 
@@ -48,8 +45,8 @@ export async function generateMetadata({ params }) {
 export default async function ProjectPage({ params }) {
   const { slug } = await params;
 
-  await connectDB();
-  const data = await Project.findOne({ slug }).lean();
+  const record = await getPrisma().project.findUnique({ where: { slug } });
+  const data = record?.data;
 
   if (!data) {
     notFound();
