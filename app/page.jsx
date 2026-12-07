@@ -1,12 +1,12 @@
-import connectDB from '@/lib/connectDB';
-import Content from '@/models/content';
+import { getPrisma } from '@/lib/prisma';
 import Dashboard from '@/components/Dashboard';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-  await connectDB();
-  const content = await Content.findOne().lean();
+  const record = await getPrisma().content.findUnique({ where: { id: 'site' } });
+  if (!record) throw new Error('Portfolio content is missing. Seed the database before starting the site.');
+  const content = record.data;
 
   return <Dashboard content={content} />;
 }

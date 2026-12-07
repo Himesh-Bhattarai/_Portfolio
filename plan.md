@@ -1,5 +1,13 @@
 # AI + MCP Admin Agent — Plan
 
+> PostgreSQL migration: the application and MCP blog tools now use Prisma
+> with PostgreSQL. `npm run db:seed` adds the checked-in homepage and seven
+> project case studies to an empty database without overwriting existing rows.
+> MongoDB is still referenced by historical maintenance scripts; their data
+> is not automatically copied. Set `DATABASE_URL` and `DIRECT_URL`, apply
+> the Prisma migrations, and seed before switching a deployment. The older
+> status and architecture notes below are historical and need a full refresh.
+
 ## Goal
 
 The Hero section's `SearchBar` should let anonymous visitors ask about the
