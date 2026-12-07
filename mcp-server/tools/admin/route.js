@@ -1,24 +1,3 @@
-/**
- * mcp-server/tools/admin/route.js
- *
- * Privileged (admin-only) MCP tools: update_content, create_blog,
- * delete_blog, update_blog, list_blogs — plus create_email_draft, which is
- * public despite living in this file (see its own doc comment below).
- *
- * Auth model (see CLAUDE.md "Auth model: real session, never the model's
- * word"): every tool here takes an `accessToken` argument and calls
- * validateToken() on it FRESH, on every single call. None of them trust a
- * prior verify_admin call in the same conversation, and none of them check
- * a password — only auth/route.js's verify_admin does that, once, at login.
- * app/api/chat/route.js additionally only offers these tool names to the
- * model at all when the real request cookie is already a valid admin
- * session (see PRIVILEGED_TOOLS there) — this file's own re-check is the
- * second, independent layer, not the only one.
- *
- * Runs as a standalone Node script (`node mcp-server/index.js`), not
- * through Next's bundler — imports here need explicit `.js` extensions and
- * relative paths (no `@/` alias). See CLAUDE.md.
- */
 
 import { z } from "zod";
 import connectDB from "../../../src/lib/connectDB.js";
@@ -49,9 +28,6 @@ export function registerAdminTools(server) {
 
         async ({ accessToken, blogId, title, description, image, body }) => {
             try {
-                // Validate the TOKEN, not credentials — this is what
-                // verify_admin's accessToken output is for. Every
-                // privileged tool re-checks it fresh, every call.
                 let session;
                 try {
                     session = validateToken(accessToken);
@@ -125,9 +101,6 @@ export function registerAdminTools(server) {
 
         async ({ accessToken, title, description, image, body }) => {
             try {
-                // Validate the TOKEN, not credentials — this is what
-                // verify_admin's accessToken output is for. Every
-                // privileged tool re-checks it fresh, every call.
                 let session;
                 try {
                     session = validateToken(accessToken);
@@ -187,7 +160,6 @@ export function registerAdminTools(server) {
 
         async ({ accessToken, blogId, title }) => {
             try {
-                // Validate input
                 if (!blogId && !title) {
                     return {
                         isError: true,
@@ -200,7 +172,6 @@ export function registerAdminTools(server) {
                     };
                 }
 
-                // Verify token
                 let session;
 
                 try {
@@ -217,7 +188,6 @@ export function registerAdminTools(server) {
                     };
                 }
 
-                // Authorization
                 if (!session?.isAuthenticated || session.role !== "admin") {
                     return {
                         isError: true,
@@ -283,6 +253,7 @@ export function registerAdminTools(server) {
             }
         }
     );
+    // 4. Update an existing Blog by post ID
 server.registerTool(
   "update_blog",
   {
@@ -310,7 +281,6 @@ server.registerTool(
     body,
   }) => {
     try {
-      // Verify token
       let session;
 
       try {
@@ -327,7 +297,6 @@ server.registerTool(
         };
       }
 
-      // Authorization
       if (!session?.isAuthenticated || session.role !== "admin") {
         return {
           isError: true,
@@ -342,7 +311,6 @@ server.registerTool(
 
       await connectDB();
 
-      // Build update object
       const updates = {};
 
       if (title !== undefined) updates.title = title;
@@ -426,7 +394,6 @@ server.registerTool(
         },
         async({accessToken})=>{
             try{
-                // Verify token
                 let session;
     
                 try {
@@ -443,7 +410,6 @@ server.registerTool(
                     };
                 }
     
-                // Authorization
                 if (!session?.isAuthenticated || session.role !== "admin") {
                     return {
                         isError: true,
@@ -489,22 +455,6 @@ server.registerTool(
             }
         }
 );
-
-/**
- * create_email_draft — PUBLIC tool (no accessToken, unlike everything
- * else in this file). Lives here because it's admin-adjacent content
- * (mail addressed to Himesh), not because it needs privilege.
- *
- * It never sends anything server-side. A visitor (recruiter, HR, etc.)
- * tells the AI what they want to say; the AI calls this tool with the
- * fields; the tool hands back a formatted draft plus a `mailtoLink` the
- * frontend can either show as copyable text or use to redirect the
- * visitor to their own email client, already addressed to Himesh and
- * pre-filled. The actual send happens in the visitor's own mail client,
- * from their own address — this app's Resend account is never touched,
- * so there's no way for this public tool to be used to relay spam through
- * it (unlike a naive "send on their behalf" implementation would allow).
- */
 server.registerTool(
     "create_email_draft",
     {
