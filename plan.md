@@ -40,6 +40,6 @@ never on the model's claims about the conversation.
 - Review case-study accuracy and media; some original screenshots existed only
   in MongoDB and are not restored by the PostgreSQL seed.
 - Complete the `/uses` page and refresh `/now`.
-- Restore ESLint configuration, add automated tests, and review dependency
-  security updates. The project currently has no test suite.
+- Extend the baseline ESLint rules and HTTP/MCP integration tests; review
+  dependency security updates and add more coverage as features are built.
 - Add project-scoped assistants when the main chat and security flow are ready.

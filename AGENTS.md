@@ -16,7 +16,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 - `npm run build` — production build; **always run this after touching `mcp-server/` or `src/lib/`** — it's the fastest way to catch a broken import
 - `npm run lint` — ESLint
 - `npm run start` — run the production build
-- No test suite exists in this repo yet.
+- `npm test` — HTTP/MCP integration tests; requires a disposable local PostgreSQL database named `portfolio_test` via `TEST_DATABASE_URL`, with migrations and seed already applied, and a production build.
 
 To verify `mcp-server/` code (it does **not** get checked by `npm run build` in the same way — see below), run it directly:
 ```

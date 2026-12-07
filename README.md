@@ -41,7 +41,7 @@ app/
 src/
   components/
     sections/                 # Hero, About, Work, Experience, Resume, Contact
-    ui/                       # Radix-based primitives (button, card, input, ...)
+    ui/                       # Radix-based primitives (button, card, badge)
     Navbar.jsx, Footer.jsx, Dashboard.jsx, SearchBar.jsx
   lib/                        # jwt.js, prisma.js, llm/ (scaffold)
   models/                     # Legacy MongoDB models for maintenance scripts
@@ -63,6 +63,21 @@ npm run dev
 
 Runs at `http://localhost:3000`. `npm run build` for a production build,
 `npm run lint` for ESLint.
+
+### Automated checks
+
+GitHub Actions runs lint, Prisma validation and migrations, a production build,
+and HTTP/MCP integration tests against an isolated PostgreSQL service. The
+tests never use Neon: `TEST_DATABASE_URL` must point to `localhost` or
+`127.0.0.1` and a disposable database named `portfolio_test`.
+
+For a local run, start a separate PostgreSQL instance and create a disposable
+`portfolio_test` database. Set `DATABASE_URL` and `DIRECT_URL` to its URL,
+then run `npx prisma migrate deploy`, `npm run db:seed`, and `npm run build`.
+Set `TEST_DATABASE_URL` to the same local URL and run `npm test`. Never point
+these commands at a database containing valuable data. The current ESLint
+configuration is a small baseline of correctness checks, not a full style or
+React ruleset.
 
 ### Environment Variables
 
